@@ -68,8 +68,14 @@ namespace SportEquipment.Mvc.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("TEXT");
 
-                    b.Property<DateTime>("LastRestocked")
+                    b.Property<DateTime>("CreatedAt")
                         .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("INTEGER");
 
                     b.Property<int>("MinStock")
                         .HasColumnType("INTEGER");
@@ -85,6 +91,15 @@ namespace SportEquipment.Mvc.Migrations
                     b.Property<int>("Quantity")
                         .HasColumnType("INTEGER");
 
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("BLOB");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("TEXT");
+
                     b.HasKey("Id");
 
                     b.HasIndex("CategoryId");
@@ -98,11 +113,13 @@ namespace SportEquipment.Mvc.Migrations
                             Brand = "",
                             CategoryId = 1,
                             Code = "SHOE-NK-01",
-                            LastRestocked = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            IsDeleted = false,
                             MinStock = 0,
                             Name = "Nike Air Zoom Pegasus",
                             Price = 3200000m,
-                            Quantity = 12
+                            Quantity = 12,
+                            RowVersion = new byte[0]
                         },
                         new
                         {
@@ -110,11 +127,13 @@ namespace SportEquipment.Mvc.Migrations
                             Brand = "",
                             CategoryId = 2,
                             Code = "BALL-AD-01",
-                            LastRestocked = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            IsDeleted = false,
                             MinStock = 0,
                             Name = "Adidas Al Rihla Pro",
                             Price = 2500000m,
-                            Quantity = 3
+                            Quantity = 3,
+                            RowVersion = new byte[0]
                         },
                         new
                         {
@@ -122,11 +141,13 @@ namespace SportEquipment.Mvc.Migrations
                             Brand = "",
                             CategoryId = 3,
                             Code = "DUMB-10KG",
-                            LastRestocked = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            IsDeleted = false,
                             MinStock = 0,
                             Name = "Tạ tay cao su 10kg",
                             Price = 450000m,
-                            Quantity = 0
+                            Quantity = 0,
+                            RowVersion = new byte[0]
                         });
                 });
 
