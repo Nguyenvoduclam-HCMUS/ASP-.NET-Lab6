@@ -1,45 +1,146 @@
-@model IEnumerable<SportEquipment.Mvc.Models.AuditLog>
-
+@model SportEquipment.Mvc.ViewModels.AuditLogSearchViewModel
 @{
-    ViewData["Title"] = "Lịch sử hệ thống (Audit Logs)";
+    ViewData["Title"] = "Security Dashboard & Audit Logs";
 }
 
-<h2>Lịch sử hoạt động</h2>
-<p>Chỉ Admin mới có quyền xem danh sách này.</p>
+<div class="container-fluid mt-4">
+    <h2 class="text-danger fw-bold mb-4"><i class="bi bi-shield-lock-fill"></i> Security Dashboard</h2>
 
-<table class="table table-bordered table-striped mt-3">
-    <thead class="table-dark">
-        <tr>
-            <th>Thời gian</th>
-            <th>Người dùng</th>
-            <th>IP Address</th>
-            <th>Hành động</th>
-            <th>Đối tượng</th>
-            <th>Kết quả</th>
-            <th>Ghi chú</th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var log in Model)
-        {
-            <tr>
-                <td>@log.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm:ss")</td>
-                <td>@log.UserName</td>
-                <td>@log.IpAddress</td>
-                <td><span class="badge bg-info text-dark">@log.Action</span></td>
-                <td>@log.EntityName (ID: @log.EntityId)</td>
-                <td>
-                    @if(log.Result == "Success")
+    <!-- ========================================== -->
+    <!-- DASHBOARD METRICS                          -->
+    <!-- ========================================== -->
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card text-white bg-danger mb-3 shadow-sm h-100">
+                <div class="card-body text-center">
+                    <h5 class="card-title"><i class="bi bi-x-octagon"></i> Truy cập trái phép</h5>
+                    <h2 class="display-4 fw-bold mt-2">@Model.AccessDeniedToday</h2>
+                    <small>Hôm nay</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-dark bg-warning mb-3 shadow-sm h-100">
+                <div class="card-body text-center">
+                    <h5 class="card-title"><i class="bi bi-exclamation-triangle"></i> Thao tác nhạy cảm</h5>
+                    <h2 class="display-4 fw-bold mt-2">@Model.SensitiveActionsToday</h2>
+                    <small>Hôm nay</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-white bg-secondary mb-3 shadow-sm h-100">
+                <div class="card-body text-center">
+                    <h5 class="card-title"><i class="bi bi-file-earmark-x"></i> Upload bị từ chối</h5>
+                    <h2 class="display-4 fw-bold mt-2">@Model.RejectedUploadsToday</h2>
+                    <small>Hôm nay</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- BỘ LỌC TÌM KIẾM (FILTER)                   -->
+    <!-- ========================================== -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-light fw-bold">
+            <i class="bi bi-funnel"></i> Lọc dữ liệu log
+        </div>
+        <div class="card-body">
+            <form asp-action="Index" method="get" class="row g-3 align-items-end">
+                <div class="col-md-2">
+                    <label class="form-label fw-bold">Tài khoản</label>
+                    <!-- asp-for tự động encode HTML chống XSS -->
+                    <input asp-for="UserName" class="form-control" placeholder="Tên user/email..." />
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label fw-bold">Hành động</label>
+                    <select asp-for="Action" class="form-select">
+                        <option value="">-- Tất cả --</option>
+                        <option value="AdjustStock">AdjustStock</option>
+                        <option value="UploadImage">UploadImage</option>
+                        <option value="AccessDenied">AccessDenied</option>
+                        <option value="Delete">Delete</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label fw-bold">Kết quả</label>
+                    <select asp-for="Result" class="form-select">
+                        <option value="">-- Tất cả --</option>
+                        <option value="Success">Success</option>
+                        <option value="Failed">Failed</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label fw-bold">Từ ngày</label>
+                    <input asp-for="StartDate" type="date" class="form-control" />
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label fw-bold">Đến ngày</label>
+                    <input asp-for="EndDate" type="date" class="form-control" />
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary w-100 fw-bold">
+                        <i class="bi bi-search"></i> Tìm kiếm
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- BẢNG KẾT QUẢ AUDIT LOG                     -->
+    <!-- ========================================== -->
+    @if (Model.Logs == null || !Model.Logs.Any())
+    {
+        <div class="alert alert-info text-center fw-bold shadow-sm p-4">
+            <i class="bi bi-info-circle fs-4 d-block mb-2"></i> 
+            Không tìm thấy dữ liệu Audit Log nào khớp với điều kiện lọc.
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive bg-white shadow-sm rounded border">
+            <table class="table table-hover table-striped mb-0">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Thời gian</th>
+                        <th>Tài khoản</th>
+                        <th>Hành động</th>
+                        <th>Trạng thái</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var log in Model.Logs)
                     {
-                        <span class="text-success fw-bold">Thành công</span>
+                        <tr>
+                            <td>@log.CreatedAt.ToString("dd/MM/yyyy HH:mm:ss")</td>
+                            <td><span class="fw-bold">@log.UserName</span></td>
+                            <td>
+                                <span class="badge bg-secondary">@log.Action</span>
+                            </td>
+                            <td>
+                                @if (log.Result == "Success") 
+                                { 
+                                    <span class="badge bg-success"><i class="bi bi-check-circle"></i> Thành công</span> 
+                                }
+                                else if (log.Result == "Failed")
+                                { 
+                                    <span class="badge bg-danger"><i class="bi bi-x-circle"></i> Thất bại</span> 
+                                }
+                                else
+                                {
+                                    <span class="badge bg-warning text-dark">@log.Result</span>
+                                }
+                            </td>
+                        </tr>
                     }
-                    else
-                    {
-                        <span class="text-danger fw-bold">@log.Result</span>
-                    }
-                </td>
-                <td>@log.Note</td>
-            </tr>
-        }
-    </tbody>
-</table>
+                </tbody>
+            </table>
+        </div>
+        
+        <div class="mt-3 text-end text-muted">
+            <small>Hiển thị danh sách giới hạn các bản ghi mới nhất.</small>
+        </div>
+    }
+</div>
