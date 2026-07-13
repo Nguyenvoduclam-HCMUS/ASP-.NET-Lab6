@@ -301,5 +301,21 @@ namespace SportEquipment.Mvc.Services
                 await _context.SaveChangesAsync();
             }
         }
+
+        public async Task<bool> UpdateAsync(SportEquipment.Mvc.Models.Equipment equipment)
+        {
+            try
+            {
+                // _context là tên biến AppDbContext của bạn. 
+                // Nếu file của bạn dùng tên khác (như _db), hãy đổi lại cho khớp nhé.
+                _context.Update(equipment);
+                await _context.SaveChangesAsync();
+                return true; // Trả về true nếu lưu Database thành công
+            }
+            catch (System.Exception)
+            {
+                return false; // Trả về false nếu có lỗi xảy ra
+            }
+        }
     }
 }

@@ -36,5 +36,6 @@ namespace SportEquipment.Mvc.Services
         Task AdjustStockAsync(AdjustStockViewModel model);
         // 8. Cập nhật đường dẫn ảnh (ImagePath) cho thiết bị
         Task UpdateImagePathAsync(int id, string imagePath);
+        Task<bool> UpdateAsync(SportEquipment.Mvc.Models.Equipment equipment); 
     }
 }

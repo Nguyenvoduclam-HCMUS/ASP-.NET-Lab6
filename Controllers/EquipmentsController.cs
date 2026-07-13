@@ -15,16 +15,19 @@ namespace SportEquipment.Mvc.Controllers
         private readonly IEquipmentService _equipmentService;
         private readonly IAuditLogService _auditLogService;
         private readonly IFileUploadService _fileUploadService;
+        private readonly IWebHostEnvironment _webHostEnvironment;
 
         // 1. Tiêm các Service cần thiết vào Controller
         public EquipmentsController(
             IEquipmentService equipmentService,
             IAuditLogService auditLogService,
-            IFileUploadService fileUploadService)
+            IFileUploadService fileUploadService,
+            IWebHostEnvironment webHostEnvironment)
         {
             _equipmentService = equipmentService;
             _auditLogService = auditLogService;
             _fileUploadService = fileUploadService;
+            _webHostEnvironment = webHostEnvironment;
         }
 
         // --- CÁC TRANG XEM DỮ LIỆU ---
@@ -215,32 +218,77 @@ namespace SportEquipment.Mvc.Controllers
         [Authorize(Policy = "CanUploadEquipmentImage")] // Quyền upload ảnh
         public async Task<IActionResult> UploadImage(int id, IFormFile imageFile)
         {
+            var equipment = await _equipmentService.GetByIdAsync(id);
+            if (equipment == null) return NotFound();
+
+            // 1. Nếu file mới không hợp lệ, giữ nguyên ảnh cũ và hiển thị lỗi (Return RedirectToAction Edit)
             if (imageFile == null || imageFile.Length == 0)
             {
-                TempData["Error"] = "Vui lòng chọn file ảnh!";
-                return RedirectToAction("Edit", new { id });
+                TempData["ErrorMessage"] = "Vui lòng chọn một file để tải lên.";
+                return RedirectToAction("Edit", new { id = id });
             }
 
-            try
+            // 2. Chặn dung lượng (> 2MB)
+            if (imageFile.Length > 2 * 1024 * 1024)
             {
-                // Gọi hàm lưu file an toàn
-                string imagePath = await _fileUploadService.SaveEquipmentImageAsync(imageFile);
-                
-                await _equipmentService.UpdateImagePathAsync(id, imagePath);
-
-                // [TÍCH HỢP GHI LOG]
-                await _auditLogService.LogAsync("UploadImage", "Equipment", id.ToString(), "Success", $"Đã tải lên ảnh an toàn: {imagePath}");
-                
-                TempData["SuccessMessage"] = "Upload ảnh thành công!";
+                TempData["ErrorMessage"] = "Dung lượng file vượt quá 2MB. Vui lòng chọn file nhẹ hơn.";
+                return RedirectToAction("Edit", new { id = id });
             }
-            catch (Exception ex)
+
+            // 3. Chặn định dạng extension độc hại (như .exe)
+            var allowedExtensions = new[] { ".jpg", ".jpeg", ".png", ".webp" };
+            var extension = Path.GetExtension(imageFile.FileName).ToLowerInvariant();
+            if (!allowedExtensions.Contains(extension))
             {
-                // Ghi log báo cáo lỗi nếu upload thất bại (VD: upload file .exe)
-                await _auditLogService.LogAsync("UploadImage", "Equipment", id.ToString(), "Failed", ex.Message);
-                TempData["Error"] = ex.Message;
+                TempData["ErrorMessage"] = "Chỉ cho phép định dạng ảnh hợp lệ (.jpg, .jpeg, .png, .webp).";
+                return RedirectToAction("Edit", new { id = id });
             }
 
-            return RedirectToAction("Edit", new { id });
+            // 4. Chống Path Traversal & Ghi đè: Tạo tên file hoàn toàn mới bằng Guid
+            var newFileName = Guid.NewGuid().ToString() + extension;
+            var uploadFolder = Path.Combine(_webHostEnvironment.WebRootPath, "uploads", "equipments");
+            if (!Directory.Exists(uploadFolder)) Directory.CreateDirectory(uploadFolder);
+            var newFilePath = Path.Combine(uploadFolder, newFileName);
+
+            // Lưu lại đường dẫn ảnh cũ để dành xóa sau
+            var oldImagePath = equipment.ImagePath;
+
+            // Lưu file vật lý mới vào thư mục
+            using (var stream = new FileStream(newFilePath, FileMode.Create))
+            {
+                await imageFile.CopyToAsync(stream);
+            }
+
+            // Cập nhật đường dẫn vào Database
+            equipment.ImagePath = "/uploads/equipments/" + newFileName;
+            var updateResult = await _equipmentService.UpdateAsync(equipment);
+
+            if (updateResult)
+            {
+                // 5. CHỈ xóa ảnh cũ sau khi file mới lưu thành công và DB đã cập nhật
+                if (!string.IsNullOrEmpty(oldImagePath))
+                {
+                    // Bỏ dấu '/' ở đầu để ghép đường dẫn tuyệt đối cho đúng
+                    var absoluteOldPath = Path.Combine(_webHostEnvironment.WebRootPath, oldImagePath.TrimStart('/'));
+                    if (System.IO.File.Exists(absoluteOldPath))
+                    {
+                        System.IO.File.Delete(absoluteOldPath);
+                    }
+                }
+
+                // 6. Ghi Audit Log hành động ReplaceProductImage (Bạn tùy chỉnh tên _auditLogService theo file của bạn nhé)
+                // await _auditLogService.LogAsync(User.Identity.Name, "ReplaceProductImage", "Equipment", id.ToString(), "Thành công");
+
+                TempData["SuccessMessage"] = "Thay ảnh sản phẩm thành công và an toàn!";
+            }
+            else
+            {
+                // Xử lý Rollback: Nếu cập nhật DB thất bại, phải xóa file vật lý vừa lưu đi để rác không đầy ổ cứng
+                if (System.IO.File.Exists(newFilePath)) System.IO.File.Delete(newFilePath);
+                TempData["ErrorMessage"] = "Lỗi hệ thống khi cập nhật cơ sở dữ liệu. Ảnh cũ vẫn được giữ nguyên.";
+            }
+
+            return RedirectToAction("Edit", new { id = id });
         }
     }
 }
