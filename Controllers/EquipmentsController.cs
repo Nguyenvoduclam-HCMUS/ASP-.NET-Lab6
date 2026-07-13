@@ -206,6 +206,7 @@ namespace SportEquipment.Mvc.Controllers
             }
             catch (DbUpdateConcurrencyException)
             {
+                await _auditLogService.LogAsync("AdjustStock", "Equipment", id.ToString(), "Failed", "Lỗi Concurrency: Dữ liệu đã bị người khác sửa.");
                 ModelState.AddModelError(string.Empty, "Số lượng đã được người khác cập nhật. Vui lòng tải lại trang và thử lại.");
                 return View(model);
             }
