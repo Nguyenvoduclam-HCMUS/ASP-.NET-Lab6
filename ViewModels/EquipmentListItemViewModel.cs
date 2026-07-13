@@ -22,4 +22,5 @@ public class EquipmentListItemViewModel
             return "Sẵn sàng";
         }
     }
+    public string? ImagePath { get; set; }
 }

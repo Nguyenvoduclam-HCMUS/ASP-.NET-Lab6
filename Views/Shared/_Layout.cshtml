@@ -47,7 +47,16 @@
                         <li class="nav-item">
                             <a class="nav-link text-danger fw-bold" asp-controller="Equipments" asp-action="Trash">Thùng rác</a>
                         </li>
+                        @if (User.Identity != null && User.Identity.IsAuthenticated && User.IsInRole("Admin"))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-danger fw-bold" asp-controller="AuditLogs" asp-action="Index">
+                                    Audit Logs
+                                </a>
+                            </li>
+                        }
                     </ul>
+                    @await Html.PartialAsync("_LoginPartial")
                 </div>
             </div>
         </nav>

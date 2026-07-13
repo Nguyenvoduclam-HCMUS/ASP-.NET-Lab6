@@ -34,5 +34,7 @@ namespace SportEquipment.Mvc.Services
         // 7. Chỉnh sua số lượng sản phẩm (Adjust Stock)
         Task<AdjustStockViewModel?> GetEquipmentForAdjustStockAsync(int id);
         Task AdjustStockAsync(AdjustStockViewModel model);
+        // 8. Cập nhật đường dẫn ảnh (ImagePath) cho thiết bị
+        Task UpdateImagePathAsync(int id, string imagePath);
     }
 }

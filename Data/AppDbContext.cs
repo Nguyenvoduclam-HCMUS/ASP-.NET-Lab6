@@ -1,9 +1,11 @@
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using SportEquipment.Mvc.Models;
 
 namespace SportEquipment.Mvc.Data
 {
-    public class AppDbContext : DbContext
+    public class AppDbContext : IdentityDbContext
     {
         public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }
 
@@ -11,9 +13,11 @@ namespace SportEquipment.Mvc.Data
         public DbSet<Equipment> Equipments => Set<Equipment>();
         public DbSet<Order> Orders => Set<Order>();
         public DbSet<OrderItem> OrderItems => Set<OrderItem>();
+        public DbSet<AuditLog> AuditLogs { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
-        {
+        {   
+            base.OnModelCreating(modelBuilder);
             modelBuilder.Entity<Category>().Property(c => c.Name).IsRequired().HasMaxLength(100);
             modelBuilder.Entity<Equipment>().Property(e => e.Name).IsRequired().HasMaxLength(150);
             modelBuilder.Entity<Equipment>().Property(e => e.Code).IsRequired().HasMaxLength(20);

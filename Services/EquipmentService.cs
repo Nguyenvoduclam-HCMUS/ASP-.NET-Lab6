@@ -42,6 +42,7 @@ namespace SportEquipment.Mvc.Services
                 Price = e.Price,
                 Quantity = e.Quantity, // Dùng biến Quantity của bạn
                 CategoryName = e.Category?.Name ?? "N/A",
+                ImagePath = e.ImagePath,
                 IsLowStock = e.Quantity <= _settings.LowStockThreshold && e.Quantity > 0 // Feature 1 của Lab 04
             }).ToList();
         }
@@ -76,6 +77,7 @@ namespace SportEquipment.Mvc.Services
                     Price = e.Price,
                     Quantity = e.Quantity,
                     CategoryName = e.Category?.Name ?? "N/A",
+                    ImagePath = e.ImagePath,
                     IsLowStock = e.Quantity <= _settings.LowStockThreshold && e.Quantity > 0
                 }).ToList()
             };
@@ -148,6 +150,7 @@ namespace SportEquipment.Mvc.Services
                 Quantity = equipment.Quantity,
                 MinStock = equipment.MinStock,
                 CategoryId = equipment.CategoryId,
+                ImagePath = equipment.ImagePath,
                 // Chuyển mảng byte thành chuỗi Base64 để nhét vào form HTML
                 RowVersion = equipment.RowVersion != null ? Convert.ToBase64String(equipment.RowVersion) : ""            
             };
@@ -287,6 +290,16 @@ namespace SportEquipment.Mvc.Services
             await _context.Database.ExecuteSqlRawAsync("UPDATE Equipments SET RowVersion = randomblob(16) WHERE Id = {0}", equipment.Id);
 
             _logger.LogInformation("Đã điều chỉnh tồn kho. ID={EquipmentId}, NewQty={Quantity}", model.Id, model.Quantity);
+        }
+
+        public async Task UpdateImagePathAsync(int id, string imagePath)
+        {
+            var equipment = await _context.Equipments.FindAsync(id);
+            if (equipment != null)
+            {
+                equipment.ImagePath = imagePath; // Đổi chữ ImagePath thành tên cột của bạn nếu khác
+                await _context.SaveChangesAsync();
+            }
         }
     }
 }

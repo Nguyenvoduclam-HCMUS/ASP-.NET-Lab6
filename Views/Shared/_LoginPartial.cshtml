@@ -1,0 +1,32 @@
+@using Microsoft.AspNetCore.Identity
+@inject SignInManager<IdentityUser> SignInManager
+@inject UserManager<IdentityUser> UserManager
+<ul class="navbar-nav ms-auto">
+    @if (SignInManager.IsSignedIn(User))
+    {
+        var user = await UserManager.GetUserAsync(User);
+        var roles = user != null ? await
+        UserManager.GetRolesAsync(user) : new List<string>();
+        var roleString = roles.Any() ? $"({string.Join(", ", roles)})"
+        : "";
+
+        <li class="nav-item d-flex align-items-center">
+            <span class="nav-link text-dark fw-bold">
+                Xin chào,
+            @User.Identity?.Name @roleString</span>
+        </li>
+            
+        <li class="nav-item">
+
+            <form class="form-inline" asp-controller="Account"asp-action="Logout" method="post">
+                <button type="submit" class="btn btn-link text-danger text-decoration-none border-0">Đăng xuất</button>
+            </form>
+            
+        </li>
+    }
+    else{
+        <li class="nav-item">
+            <a class="btn btn-primary text-white px-3" asp-controller="Account" asp-action="Login">Đăng nhập</a>
+        </li>
+    }
+</ul>

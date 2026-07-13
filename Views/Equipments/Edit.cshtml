@@ -7,10 +7,13 @@
 <h2 class="text-warning mb-4 fw-bold">Chỉnh Sửa Thông Tin</h2>
 
 <div class="card shadow-sm p-4" style="max-width: 600px;">
+    
+    <!-- ========================================== -->
+    <!-- FORM 1: CHỈNH SỬA THÔNG TIN (TEXT)         -->
+    <!-- ========================================== -->
     <form asp-action="Edit" asp-route-id="@Model.Id" method="post">
-        @* Đổi ModelOnly thành All để phơi bày mọi lỗi ẩn ra màn hình *@
-        <div asp-validation-summary="ModelOnly" class="text-danger mb-3 fw-bold="></div>
-        @* 2 TRƯỜNG ẨN CỰC KỲ QUAN TRỌNG ĐỂ EF CORE NHẬN DIỆN VÀ CHỐNG GHI ĐÈ *@
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3 fw-bold"></div>
+        
         <input type="hidden" asp-for="Id" />
         <input type="hidden" asp-for="RowVersion" />
 
@@ -56,9 +59,49 @@
             <span asp-validation-for="CategoryId" class="text-danger"></span>
         </div>
 
+        <!-- Nút submit của Form 1 -->
         <button type="submit" class="btn btn-warning fw-bold px-4">Lưu Thay Đổi</button>
         <a asp-action="Index" class="btn btn-secondary ms-2">Quay lại</a>
     </form>
+    <!-- KẾT THÚC FORM 1 -->
+
+
+    <hr class="mt-4 mb-4" />
+
+    @if (!string.IsNullOrEmpty(Model.ImagePath)) 
+    {
+        <div class="mb-3 text-center">
+            <p class="text-muted">Ảnh hiện tại:</p>
+            <img src="@Model.ImagePath" alt="Hình ảnh thiết bị" class="img-thumbnail shadow-sm" style="max-height: 200px;" />
+        </div>
+    }
+
+    <!-- ========================================== -->
+    <!-- FORM 2: UPLOAD ẢNH AN TOÀN                 -->
+    <!-- ========================================== -->
+    <div class="card bg-light">
+        <div class="card-body">
+            <h5 class="card-title text-info">Cập nhật ảnh thiết bị</h5>
+            
+            <form asp-action="UploadImage" asp-controller="Equipments" method="post" enctype="multipart/form-data">
+                
+                <input type="hidden" name="id" value="@Model.Id" />
+                
+                <div class="mb-3 mt-3">
+                    <label class="form-label">Chọn file ảnh (Hỗ trợ .jpg, .png, .webp - Tối đa 2MB)</label>
+                    <input type="file" class="form-control" name="imageFile" accept=".jpg,.jpeg,.png,.webp" required />
+                </div>
+                
+                <!-- Nút submit riêng của Form 2 -->
+                <button type="submit" class="btn btn-outline-info">
+                    Tải ảnh lên
+                </button>
+                
+            </form>
+        </div>
+    </div>
+    <!-- KẾT THÚC FORM 2 -->
+
 </div>
 
 @section Scripts {

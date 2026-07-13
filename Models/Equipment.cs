@@ -22,5 +22,6 @@ namespace SportEquipment.Mvc.Models
 
         [ConcurrencyCheck]
         public byte[] RowVersion { get; set; } = Array.Empty<byte>();
+        public string? ImagePath { get; set; }
     }
 }
