@@ -25,6 +25,14 @@ namespace SportEquipment.Mvc.Controllers
             ViewBag.Active = activeEquipments;
             ViewBag.Deleted = deletedEquipments;
 
+            //Hiển thị số lượng bản ghi trong bảng AuditLogs nếu người dùng là Admin
+            if (User.IsInRole("Admin"))
+            {
+                ViewBag.AuditLogCount = await _context.AuditLogs
+                    .AsNoTracking()
+                    .CountAsync(l => l.Action == "Delete" || l.Action == "AdjustStock" || l.Action == "Restore");
+            }
+
             return View();
         }
     }

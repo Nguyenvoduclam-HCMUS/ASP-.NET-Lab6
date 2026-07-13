@@ -28,10 +28,24 @@
             <small>Có thể khôi phục</small>
         </div>
     </div>
+
+    @if (User.IsInRole("Admin"))
+    {
+        <div class="col-md-3">
+            <!-- Đổi màu bg-warning hoặc custom màu cam cho giống hình mẫu -->
+            <div class="card text-white bg-warning mb-3 shadow-sm h-100" style="background-color: #fd7e14 !important;">
+                <div class="card-body">
+                    <h5 class="card-title fw-bold">Audit Logs</h5>
+                    <h1 class="display-5 fw-bold">@ViewBag.AuditLogCount</h1>
+                    <small>Sensitive actions</small>
+                </div>
+            </div>
+        </div>
+    }
 </div>
 
 <div class="card shadow-sm mt-4 p-4">
-    <h4 class="fw-bold text-secondary">Truy Cập Nhanh (Lab 05 Features)</h4>
+    <h4 class="fw-bold text-secondary">Truy Cập Nhanh</h4>
     <div class="d-flex flex-wrap gap-2 mt-3">
         <a asp-controller="Equipments" asp-action="Index" class="btn btn-outline-primary">Danh sách sản phẩm</a>
         <a asp-controller="Equipments" asp-action="Trash" class="btn btn-outline-danger">Mở thùng rác</a>

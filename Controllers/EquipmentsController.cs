@@ -6,6 +6,7 @@ using SportEquipment.Mvc.Services;
 using SportEquipment.Mvc.ViewModels;
 using System;
 using System.Threading.Tasks;
+using SportEquipment.Mvc.Data;
 
 namespace SportEquipment.Mvc.Controllers
 {
@@ -16,18 +17,21 @@ namespace SportEquipment.Mvc.Controllers
         private readonly IAuditLogService _auditLogService;
         private readonly IFileUploadService _fileUploadService;
         private readonly IWebHostEnvironment _webHostEnvironment;
+        private readonly AppDbContext _context;
 
         // 1. Tiêm các Service cần thiết vào Controller
         public EquipmentsController(
             IEquipmentService equipmentService,
             IAuditLogService auditLogService,
             IFileUploadService fileUploadService,
-            IWebHostEnvironment webHostEnvironment)
+            IWebHostEnvironment webHostEnvironment,
+            AppDbContext context)
         {
             _equipmentService = equipmentService;
             _auditLogService = auditLogService;
             _fileUploadService = fileUploadService;
             _webHostEnvironment = webHostEnvironment;
+            _context = context;
         }
 
         // --- CÁC TRANG XEM DỮ LIỆU ---
@@ -202,6 +206,21 @@ namespace SportEquipment.Mvc.Controllers
                 await _auditLogService.LogAsync("AdjustStock", "Equipment", id.ToString(), "Success", $"Điều chỉnh tồn kho. Số lượng mới cập nhật.");
 
                 TempData["SuccessMessage"] = "Điều chỉnh số lượng tồn kho thành công.";
+                var auditLog = new SportEquipment.Mvc.Models.AuditLog
+                {
+                    Action = "AdjustStock",
+                    EntityName = "Equipment",
+                    EntityId = id.ToString(),
+                    UserName = User.Identity?.Name ?? "Unknown",
+                    // Lấy IP của người dùng thao tác
+                    IpAddress = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "::1", 
+                    Result = "Success",
+                    CreatedAt = DateTime.UtcNow,
+                    Note = $"Đã thay đổi số lượng tồn kho của thiết bị ID {id}"
+                };
+
+                _context.AuditLogs.Add(auditLog);
+                await _context.SaveChangesAsync(); // Lưu log vào Database
                 return RedirectToAction(nameof(Index));
             }
             catch (DbUpdateConcurrencyException)
