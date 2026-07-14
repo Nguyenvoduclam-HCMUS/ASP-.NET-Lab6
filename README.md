@@ -3,8 +3,8 @@
 Một ứng dụng web quản lý kho hàng và dụng cụ thể thao được xây dựng bằng **ASP.NET Core MVC**. Dự án này tập trung vào việc áp dụng các kỹ thuật bảo mật, phân quyền người dùng và theo dõi lịch sử hoạt động (Audit Logs) chặt chẽ.
 
 ## 👨‍💻 Thông tin tác giả
-- **Sinh viên thực hiện:** Lâm Quang Huy
-- **Mã số sinh viên:** 22110074
+- **Sinh viên thực hiện:** Nguyễn Võ Đức Lâm
+- **Mã số sinh viên:** 22110100
 - **Môn học/Hệ thống:** Web ASP.NET Core (Đại học Khoa học Tự nhiên - KHTN HCMUS)
 
 ---
