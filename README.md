@@ -51,4 +51,4 @@ Dự án tích hợp đầy đủ các tính năng của một hệ thống qu�
 
 Truy cập vào trình duyệt với địa chỉ hiển thị trong terminal.
 
-*Dự án được hoàn thiện vào tháng 07/2026 - Lâm Quang Huy.*
+*Dự án được hoàn thiện vào tháng 07/2026 - Nguyễn Võ Đức Lâm*
